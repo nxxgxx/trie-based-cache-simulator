@@ -45,7 +45,7 @@ void free_trie(numtrie_t* trie){
     for (int i=0;i<10;i++){
         free_trie(trie->children[i]);
     }
-    //printf("--freeing node at %p\n",trie);
+    
     free(trie);
 }
 
@@ -96,28 +96,31 @@ int add_node(numtrie_t* trie,void* data,char* sequence){
 comparmenetalized into its own funciton so that it can be looped into other update
 functions*/
 static bool update_min_ele_at_node(numtrie_t* curr){
-    int init_ele = curr->elements;
-    int init_min = curr->min_child_hits;
     int local_min = (curr->has_entry) ? curr->my_hits : INT_MAX;
     int local_elements = (curr->has_entry) ? 1 : 0;
+    //printf("-*-update min ele asked to update %p\n",curr);
     for (int x = 0;x<10;x++){
         if (curr->children[x] == NULL){
             continue;
+        }
+        //printf("--update min ele examining %p mch %d with local min at %d\n",curr->children[x],curr->children[x]->min_child_hits,local_min);
+        if (curr->children[x]->elements == 0){
+            free_trie(curr->children[x]);
+            curr->children[x] = NULL;
+            //printf("child %p\n",curr->children[x]);
+            continue;
+            
         }
         if (curr->children[x]->min_child_hits < local_min){
             local_min = curr->children[x]->min_child_hits;
         }
         local_elements = local_elements + curr->children[x]->elements;
     }
-    if ((init_ele != local_elements) || (init_min != local_min)){
-        curr->elements = local_elements;
-        curr->min_child_hits = local_min; //adjust the local min
-        return true;
-    }
+    curr->elements = local_elements;
+    curr->min_child_hits = local_min; //adjust the local min
+    //printf("-*-found  %p to have %d elements and %d local min\n",curr,curr->elements,curr->min_child_hits);
     return false;
 }
-
-
 
 
 /*A flexibile delete helper, that assumes that we're starting somewhere in the tree, and want to
@@ -125,35 +128,17 @@ Work upwards, deleting and updating as we go. This allows the act of deletion an
 After any style of locating a node; either by random selection, or by minimum, or by name
 */
 static void *delete_data_helper(numtrie_t* trie,int depth){
-    numtrie_t* can_delete = NULL;
-    numtrie_t* curr = trie;
-    trie->has_entry = false;
+    trie->has_entry = false; 
     void* data = trie->data;
-    for (int i = 0;i<=depth;i++){
-        //printf("Elements before update %d\n",curr->elements);
-        update_min_ele_at_node(curr);
-        //printf("Elements after update %d\n",curr->elements);
-        if (curr->elements == 0){
-            can_delete = curr;
-        }
-        if (curr->parent == NULL){
+    
+    for (int i = 0;i<=MAXDEPTH;i++){
+        //printf("--delete_data_helper examining %p\n",trie);
+        update_min_ele_at_node(trie);
+        //printf("Elements after update %d\n",trie->elements);
+        if (trie->parent == NULL){
             break;
         }
-        curr = curr->parent;
-    }
-
-    //free all useless nodes
-    if (can_delete != NULL){
-        int counter = 0;
-        for (int i=0;i<10;i++){ //identify the location of the node to be deleted
-            if (can_delete->parent->children[counter] == can_delete){
-                break;
-            }
-            counter++;
-        }
-        can_delete->parent->children[counter] = NULL;
-        free_trie(can_delete);
-        
+        trie = trie->parent;
     }
     return data; 
 }
@@ -199,14 +184,18 @@ void* delete_min(numtrie_t* trie){
     }
     for (int i = 0;i<MAXDEPTH;i++){
         for (int x = 0;x<10;x++){
-            if (trie->min_child_hits != trie->children[x]->min_child_hits){
-                continue;
-            } 
-            if (trie->min_child_hits != trie->children[x]->my_hits){
-                trie = trie->children[x];
+            if (trie->children[x] == NULL){
                 continue;
             }
-            return delete_data_helper(trie->children[x],MAXDEPTH);
+            //printf("--delete min examining node %p with %d ele and %d hits and %d minhits\n",trie,trie->elements,trie->my_hits,trie->min_child_hits);
+            
+            if ((trie->children[x]->has_entry) && (trie->min_child_hits == trie->children[x]->my_hits)){
+                //printf("--returning %p at depth %d with %d hits \n",trie->children[x],i,trie->children[x]->my_hits);
+                return delete_data_helper(trie->children[x],i);
+            }
+            if (trie->min_child_hits == trie->children[x]->min_child_hits){
+                trie = trie->children[x];
+            } 
         }
     }
     printf("Find_min_error. An invalid controll path has been reached");
@@ -264,8 +253,9 @@ void* search(numtrie_t* trie,char* sequence){
     //update the min_hit tree
     curr->my_hits++;
     void* return_data = curr->data;
-    for (int i = 0;i<= depth;i++){ //reupdate min element
-        if(!update_min_ele_at_node(curr)){
+    for (int i = 0;i<=MAXDEPTH;i++){ //reupdate min element
+        update_min_ele_at_node(curr);
+        if (curr->parent == NULL){
             break;
         }
         curr = curr->parent;

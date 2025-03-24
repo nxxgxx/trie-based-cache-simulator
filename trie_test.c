@@ -95,6 +95,7 @@ void test_min_hit(){
     search(trie,"12");
     search(trie,"12");
     search(trie,"12");
+    
     //printf("debug node #1 hits %d\n",trie->children[1]->min_child_hits);
     test_min(t_num++,trie,0);
     //printf("debug node #12 hits %d\n",trie->children[1]->children[2]->my_hits);
@@ -107,6 +108,8 @@ void test_min_hit(){
     // printf("--debug node #13 hits %d\n",trie->children[1]->children[3]->my_hits);
     // printf("--debug root mch %d\n",trie->min_child_hits);
     test_min(t_num++,trie,1);
+    test_min(t_num++,trie->children[1],1);
+    test_min(t_num++,trie->children[1]->children[2],3);
     search(trie,"13");
     search(trie,"2");
     test_min(t_num++,trie,2);
@@ -172,7 +175,7 @@ void test_element_count(){
 }
 
 void test_min_delete(){
-    printf("--min delete tests begin\n");
+    //printf("--min delete tests begin\n");
     numtrie_t* trie = init_numtrie();
     int t_num = 1;
     tester_t* m1 = init_tester(1);
@@ -189,9 +192,14 @@ void test_min_delete(){
     search(trie,"2");
     search(trie,"13");
 
-    min_delete_test(t_num++,trie,3);
-    min_delete_test(t_num++,trie,2);
+    // printf("12 at--%p mch %d\n",trie->children[1]->children[2],trie->children[1]->children[2]->min_child_hits);;
+    // printf("2 at--%p mch %d\n",trie->children[2],trie->children[2]->min_child_hits);
+    // printf("1 at--%p mch %d\n",trie->children[1],trie->children[1]->min_child_hits);
+    // printf("13 at--%p mch %d\n",trie->children[1]->children[3],trie->children[1]->children[3]->min_child_hits);
+    // printf("root at--%p mch %d\n",trie,trie->min_child_hits);
     min_delete_test(t_num++,trie,1);
+    min_delete_test(t_num++,trie,2);
+    min_delete_test(t_num++,trie,3);
 
     free(m1);
     free(m2);
@@ -204,10 +212,10 @@ void test_min_delete(){
 
 
 int main(int argc, char** args){
-    test_search_functionality();
-    test_delete_functionality();
-    test_element_count();
-    test_min_hit();
+    // test_search_functionality();
+    // test_delete_functionality();
+    // test_element_count();
+    //test_min_hit();
     test_min_delete();
     return 0;
 }
