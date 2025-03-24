@@ -7,7 +7,7 @@
 #include <time.h>
 #include <string.h>
 
-#define CACHE_SIZE 256
+#define CACHE_SIZE 512
 #define TOTAL_ACCESSES 1000
 
 // Replacement policy enum
@@ -101,14 +101,11 @@ void simulate_cache_behavior() {
         message_t *message = check_cache(random_id);
         if (message) {
             hits++;
-            printf("[DEBUG] Cache hit for ID: %s\n", random_id);
         } else {
             misses++;
-            printf("[DEBUG] Cache miss for ID: %s\n", random_id);
             message = (message_t *)search(message_store, random_id);
             if (message) {
                 insert_into_cache(random_id, message);
-                printf("[DEBUG] Inserted message ID: %s\n", random_id);
             }
         }
     }
