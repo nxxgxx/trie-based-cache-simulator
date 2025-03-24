@@ -7,7 +7,7 @@
 #include <time.h>
 #include <string.h>
 
-#define CACHE_SIZE 512
+#define CACHE_SIZE 
 #define TOTAL_ACCESSES 1000
 
 // Replacement policy enum
