@@ -46,6 +46,15 @@ void test_min(int test_number,numtrie_t *trie,int expected_elements){
     }
 }
 
+void min_delete_test(int test_number, numtrie_t* trie,int expected_elements){
+    tester_t* r = (tester_t*)delete_min(trie);
+    if (r->num == expected_elements){
+        printf("test %d passed\n",test_number);
+    } else {
+        printf("min delete test %d failed. Expected %d elements but found %d\n",test_number,expected_elements,r->num);
+    }
+}
+
 void test_search_functionality(){
     numtrie_t* trie = init_numtrie();
     int t_num = 1;
@@ -162,7 +171,7 @@ void test_element_count(){
     printf("--Element count tests complete--\n");
 }
 
-test_min_delete(){
+void test_min_delete(){
     printf("--min delete tests begin\n");
     numtrie_t* trie = init_numtrie();
     int t_num = 1;
@@ -180,12 +189,9 @@ test_min_delete(){
     search(trie,"2");
     search(trie,"13");
 
-    test_elements(t_num++,trie,3); //1
-    test_elements(t_num++,trie->children[1],2);
-    delete_data(trie,"12");
-    delete_data(trie,"2");
-    test_elements(t_num++,trie->children[1],1); //3
-    test_elements(t_num++,trie,1); //4
+    min_delete_test(t_num++,trie,3);
+    min_delete_test(t_num++,trie,2);
+    min_delete_test(t_num++,trie,1);
 
     free(m1);
     free(m2);
@@ -202,5 +208,6 @@ int main(int argc, char** args){
     test_delete_functionality();
     test_element_count();
     test_min_hit();
+    test_min_delete();
     return 0;
 }

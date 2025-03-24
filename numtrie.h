@@ -19,8 +19,8 @@ void free_trie(numtrie_t* trie);
 int add_node(numtrie_t* trie,void* data,char* sequence);
 void* delete_data(numtrie_t* trie,char* sequence);
 void* search(numtrie_t* trie,char* sequence);
-
-
+void* delete_min(numtrie_t* trie);
+void* delete_random(numtrie_t* trie);
 
 
 
