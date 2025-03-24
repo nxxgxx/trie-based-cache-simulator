@@ -1,98 +1,94 @@
 #include "message.h"
 #include "numtrie.h"
-#include "genrand.c"
+#include "genrand.h"
 #include "message_bots.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
 
-#define CACHE_SIZE 256  // Modify cache size for testing
-#define TOTAL_ACCESSES 1000  // Number of random message accesses for testing
+#define CACHE_SIZE 256
+#define TOTAL_ACCESSES 1000
 
 // Replacement policy enum
 typedef enum {
-    FIFO,
+    RANDOM,
     LRU
 } replacement_policy_t;
 
-// Current caching policy
+// Cache structure
 typedef struct {
-    char identifiers[CACHE_SIZE][11];  // stores message identifiers
-    message_t *messages[CACHE_SIZE];  // stores pointers to message objects
-    int access_order[CACHE_SIZE];     // tracks LRU order
+    char identifiers[CACHE_SIZE][11];
+    message_t *messages[CACHE_SIZE];
+    int access_order[CACHE_SIZE];
 } cache_t;
 
-cache_t cache;  // Global cache structure
-numtrie_t *message_store;  // Trie-based message storage
-replacement_policy_t current_policy = LRU;  // Default policy to LRU
+cache_t cache;
+numtrie_t *message_store;
+replacement_policy_t current_policy = LRU;
 
 // Function prototypes
-message_t* create_msg(const char *identifier, time_t time_sent, const char *sender, const char *receiver, const char *message);
+message_t* create_msg(char identifier[11], time_t time_sent, char sender[11], char receiver[11], char message[976]);
 void* search(numtrie_t* trie, char* sequence);
+void init_cache();
+message_t *check_cache(const char *identifier);
+void insert_into_cache(const char *identifier, message_t *message);
+void update_lru(int index);
+int find_lru_index();
 
-// Initialize cache
 void init_cache() {
     for (int i = 0; i < CACHE_SIZE; i++) {
         cache.messages[i] = NULL;
-        cache.access_order[i] = i;  // Initialize access order
+        cache.access_order[i] = i;
     }
 }
 
-// Update the LRU order when accessed
-void update_lru(int index) {
-    int temp = cache.access_order[index];
-    // Shift elements down to fill the gap
-    for (int i = index; i > 0; i--) {
-        cache.access_order[i] = cache.access_order[i - 1];
+message_t *check_cache(const char *identifier) {
+    for (int i = 0; i < CACHE_SIZE; i++) {
+        if (cache.messages[i] && strcmp(cache.identifiers[i], identifier) == 0) {
+            if (current_policy == LRU) {
+                update_lru(i);
+            }
+            return cache.messages[i];
+        }
     }
-    // Move the accessed item to the front
-    cache.access_order[0] = temp;
+    return NULL;
 }
 
-// Find the least recently used (LRU) item
-int find_lru_index() {
-    return cache.access_order[CACHE_SIZE - 1];  // The last item in the order list
-}
+void insert_into_cache(const char *identifier, message_t *message) {
+    int replace_index;
 
-// Insert a message using FIFO strategy
-void insert_fifo(const char *identifier, message_t *message) {
-    int replace_index = 0;  // Always replace the oldest (FIFO)
-    cache.messages[replace_index] = message;
-    strncpy(cache.identifiers[replace_index], identifier, 11);
-}
+    if (current_policy == RANDOM) {
+        replace_index = rand() % CACHE_SIZE;
+    } else { // LRU
+        replace_index = find_lru_index();
+    }
 
-// Insert a message using LRU strategy
-void insert_lru(const char *identifier, message_t *message) {
-    int replace_index = find_lru_index();  // Find LRU item to replace
     cache.messages[replace_index] = message;
     strncpy(cache.identifiers[replace_index], identifier, 11);
     update_lru(replace_index);
 }
 
-// Insert message into the cache using the chosen policy
-void insert_into_cache(const char *identifier, message_t *message) {
-    if (current_policy == FIFO) {
-        insert_fifo(identifier, message);
-    } else if (current_policy == LRU) {
-        insert_lru(identifier, message);
-    }
-}
-
-// Check if a message exists in the cache
-message_t *check_cache(const char *identifier) {
+void update_lru(int index) {
+    int pos = -1;
     for (int i = 0; i < CACHE_SIZE; i++) {
-        if (cache.messages[i] != NULL && strcmp(cache.identifiers[i], identifier) == 0) {
-            if (current_policy == LRU) {
-                update_lru(i);  // Update access order for LRU
-            }
-            return cache.messages[i];  // Cache hit
+        if (cache.access_order[i] == index) {
+            pos = i;
+            break;
         }
     }
-    return NULL;  // Cache miss
+    if (pos == -1) return;
+
+    for (int i = pos; i > 0; i--) {
+        cache.access_order[i] = cache.access_order[i - 1];
+    }
+    cache.access_order[0] = index;
 }
 
-// Simulate cache behavior and measure performance
+int find_lru_index() {
+    return cache.access_order[CACHE_SIZE - 1];
+}
+
 void simulate_cache_behavior() {
     int hits = 0, misses = 0;
     srand(time(NULL));
@@ -105,11 +101,14 @@ void simulate_cache_behavior() {
         message_t *message = check_cache(random_id);
         if (message) {
             hits++;
+            printf("[DEBUG] Cache hit for ID: %s\n", random_id);
         } else {
             misses++;
+            printf("[DEBUG] Cache miss for ID: %s\n", random_id);
             message = (message_t *)search(message_store, random_id);
             if (message) {
                 insert_into_cache(random_id, message);
+                printf("[DEBUG] Inserted message ID: %s\n", random_id);
             }
         }
     }
@@ -119,12 +118,12 @@ void simulate_cache_behavior() {
     printf("Cache Hit Ratio: %.2f%%\n", (hits / (float)TOTAL_ACCESSES) * 100);
 }
 
-// Main function to initialize and run the simulation
 int main(int argc, char *argv[]) {
-    // Set caching policy based on command-line argument
-    if (argc > 1 && strcmp(argv[1], "fifo") == 0) {
-        current_policy = FIFO;
-        printf("Using FIFO caching strategy\n");
+    init_message_pools();
+
+    if (argc > 1 && strcmp(argv[1], "random") == 0) {
+        current_policy = RANDOM;
+        printf("Using RANDOM caching strategy\n");
     } else {
         current_policy = LRU;
         printf("Using LRU caching strategy (default)\n");
@@ -133,8 +132,7 @@ int main(int argc, char *argv[]) {
     message_store = init_numtrie();
     init_cache();
 
-    // Add 50 test messages to the trie
-    for (int i = 0; i < 50; i++) {
+    for (int i = 0; i < 1000; i++) {
         char id[11];
         snprintf(id, sizeof(id), "%010d", i);
         message_t *msg = create_msg(id, time(NULL), "sender", "receiver", "test message");
@@ -142,6 +140,7 @@ int main(int argc, char *argv[]) {
     }
 
     simulate_cache_behavior();
+
     free_trie(message_store);
     return 0;
 }

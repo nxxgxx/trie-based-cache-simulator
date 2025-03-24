@@ -21,7 +21,7 @@ test_message: test_message.c message
 cache_test: cache_test.c numtrie message message_bots.c
 	gcc -Wall -c cache_test.c -o temp_cache_test.o
 	gcc -Wall -c message_bots.c -o temp_message_bots.o
-	gcc temp_cache_test.o temp_numtrie.o temp_message.o temp_message_bots.o -o cache_test
+	gcc temp_cache_test.o temp_numtrie.o temp_message.o temp_message_bots.o temp_genrand.o -o cache_test
 
 clean:
 	rm -f temp_numtrie.o 
@@ -31,6 +31,7 @@ clean:
 	rm -f temp_cache_test.o
 	rm -f cache_test
 	rm -f temp_message_bots.o
+	rm -f temp_genrand.o
 
 test: test_numtrie test_message
 	./trie_test.o
