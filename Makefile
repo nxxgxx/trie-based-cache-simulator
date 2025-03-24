@@ -31,6 +31,7 @@ clean:
 	rm -f temp_cache_test.o
 	rm -f cache_test
 	rm -f temp_message_bots.o
+	rm -f temp_genrand.o
 
 test: test_numtrie test_message
 	./trie_test.o
