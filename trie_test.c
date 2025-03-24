@@ -212,10 +212,10 @@ void test_min_delete(){
 
 
 int main(int argc, char** args){
-    // test_search_functionality();
-    // test_delete_functionality();
-    // test_element_count();
-    //test_min_hit();
+    test_search_functionality();
+    test_delete_functionality();
+    test_element_count();
+    test_min_hit();
     test_min_delete();
     return 0;
 }

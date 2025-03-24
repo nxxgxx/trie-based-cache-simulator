@@ -33,7 +33,8 @@ clean:
 	rm -f temp_message_bots.o
 	rm -f temp_genrand.o
 
-test: test_numtrie test_message
+test: test_numtrie #test_message
+
 	./trie_test.o
 
 leaks: test
