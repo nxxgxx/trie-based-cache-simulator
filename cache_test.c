@@ -1,13 +1,13 @@
 #include "message.h"
 #include "numtrie.h"
-#include "genrand.c"
+#include "genrand.h"
 #include "message_bots.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
 
-#define CACHE_SIZE 1024  // Modify cache size for testing
+#define CACHE_SIZE 256  // Modify cache size for testing
 #define TOTAL_ACCESSES 1000  // Number of random message accesses for testing
 
 // Function prototypes for cache operations
@@ -130,6 +130,7 @@ int find_lru_index() {
 
 // Main function to initialize and run the simulation
 int main(int argc, char *argv[]) {
+    init_message_pools();
     // Set caching policy based on command-line argument
     if (argc > 1 && strcmp(argv[1], "fifo") == 0) {
         current_policy = FIFO;
@@ -142,8 +143,8 @@ int main(int argc, char *argv[]) {
     message_store = init_numtrie();
     init_cache();
 
-    // Add 50 test messages to the trie
-    for (int i = 0; i < 50; i++) {
+    // Add 1000 test messages to the trie
+    for (int i = 0; i < 1000; i++) {
         char id[11];
         snprintf(id, sizeof(id), "%010d", i);
         message_t *msg = create_msg(id, time(NULL), "sender", "receiver", "test message");
