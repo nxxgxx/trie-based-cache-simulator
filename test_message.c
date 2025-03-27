@@ -23,7 +23,7 @@ void test_read(){
     test_retrieve_data(test_counter++,msg->identifier,"666");
     test_retrieve_data(test_counter++,msg->message,"I like fish");
     test_retrieve_data(test_counter++,msg->sender,"200");
-    test_retrieve_data(test_counter++,msg->reciever,"300");
+    test_retrieve_data(test_counter++,msg->receiver,"300");
 }
 
 
