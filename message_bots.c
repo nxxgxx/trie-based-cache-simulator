@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include "genrand.h"
+
 
 #define MEDIUM_MESSAGE_COUNT 5
 #define LONG_MESSAGE_COUNT 5
@@ -68,15 +70,7 @@ int generate_long_term_message() {
     return id;
 }
 
-
-// Weighted selection
-int weighted_random_message() {
-    int selection = rand() % 100;
-    if (selection < 50) {
-        return generate_short_term_message();  // 50%
-    } else if (selection < 80) {
-        return generate_medium_term_message(); // 30%
-    } else {
-        return generate_long_term_message();   // 20%
-    }
+void reset_bots(){
+    message_number = 1;
 }
+

@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 /*Utility functions*/
 
@@ -59,27 +60,29 @@ static long long rand_range_unseeded(long long start,long long end,seed_t* seed)
         printf("Ranged exceeds seed parameters. Please use a different seed and try again");
         exit(1);
     }
-    long long ret = random_number_gen(seed) % (end - (start + 1));
+    long long ret = random_number_gen(seed) % ((end - start) + 1);
     return start + ret;
 }
 
+/*returns a number in the range of start[inclusive], end[exclusive]*/
 long long rand_range(long long start,long long end){
-    long long ret = random_number_gen() % (end - (start + 1));
+    long long ret = llabs(random_number_gen() % ((end - start) + 1));
     return start + ret;
 }
 
 
 /*Returns an allocated random string of length provided as a parameter*/
-char* random_string(int length){
+void random_string(int length,char* buff){
     if (length == 0){
         printf("Cannot create string of length 0\n");
         exit(1);
     }
     char* r_string = (char*)malloc(sizeof(char)*length);
-    for (int i = 0;i<length;i++){
-        r_string[i] = ('a' + rand_range(0,26));
+    int num;
+    for (int i = 0;i<(length -1);i++){
+        buff[i] = ('a' + rand_range(0,25));
     }
-    return r_string;
+    buff[length-1] = '\0';
 }
 
 

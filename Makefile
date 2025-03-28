@@ -12,15 +12,20 @@ genrand: genrand.h genrand.c
 
 message: message.c message.h
 	gcc -Wall -c message.c -o temp_message.o
-	
+
+main: numtrie message genrand message_bot main.c
+	gcc -c -Wall main.c -o temp_main.o
+	gcc -Wall -o main.o temp_main.o temp_numtrie.o temp_message.o temp_genrand.o temp_message_bots.o
 
 test_message: test_message.c message
 	gcc -c -Wall test_message.c -o temp_test_message.o 
 	gcc -Wall temp_test_message.o temp_message.o -o test_message.o
 
-cache_test: cache_test.c numtrie message message_bots.c
-	gcc -Wall -c cache_test.c -o temp_cache_test.o
+message_bot: message_bots.c message_bots.h
 	gcc -Wall -c message_bots.c -o temp_message_bots.o
+
+cache_test: cache_test.c numtrie message message_bot
+	gcc -Wall -c cache_test.c -o temp_cache_test.o
 	gcc temp_cache_test.o temp_numtrie.o temp_message.o temp_message_bots.o temp_genrand.o -o cache_test
 
 clean:
@@ -33,9 +38,8 @@ clean:
 	rm -f temp_message_bots.o
 	rm -f temp_genrand.o
 
-test: test_numtrie #test_message
-
-	./trie_test.o
+test: main #test_message
+	./main.o
 
 leaks: test
 	leaks -atExit -- ./trie_test.o

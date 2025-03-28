@@ -37,7 +37,6 @@ numtrie_t* init_numtrie(){
 }
 
 
-
 void free_trie(numtrie_t* trie){
     if (trie == NULL){ //base case
         return;
@@ -95,6 +94,8 @@ int add_node(numtrie_t* trie,void* data,char* sequence){
 /*Helper function that updates the elements and minimum child at a node. This is 
 comparmenetalized into its own funciton so that it can be looped into other update
 functions*/
+
+
 static bool update_min_ele_at_node(numtrie_t* curr){
     int local_min = (curr->has_entry) ? curr->my_hits : INT_MAX;
     int local_elements = (curr->has_entry) ? 1 : 0;

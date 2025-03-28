@@ -3,10 +3,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include "genrand.h"
 
 #include <sys/types.h> //for use with stat
 #include <sys/stat.h>
 #include <unistd.h>
+
+#include <dirent.h> //used for getting directory nmaes
 
 typedef struct message{
     char identifier[11];
@@ -16,6 +19,13 @@ typedef struct message{
     bool recieved;
     char message[976];
 }message_t;
+
+static void get_address(char *message,char *dest){
+    strcpy(dest,"./messages/");
+    strcat(dest,message);
+}
+
+
 
 
 char *extract_data(char *line, char*header ,int exp_length);
@@ -37,6 +47,28 @@ static void limited_cpy(char* source, char* destination, int lim,bool pad){
     }
 }
 
+/*Helper function to delete all messages saved to disk*/
+void remove_test_set(){
+    char* dir = "./messages";
+    DIR *messages;
+    struct dirent *entry;
+    messages = opendir(dir);
+    if (messages == NULL){
+        printf("Could not open message directory");
+        exit(1);
+    }
+    char remove_dir[25];
+    while(((entry = readdir(messages)) != NULL)){
+        printf("removing %s\n",entry->d_name);
+        get_address(entry->d_name,remove_dir);
+        remove(remove_dir);
+    }
+    closedir(messages);
+    remove("./messages");
+}
+
+
+
 /*creates*/
 message_t* create_msg(char identifier[11],time_t time_sent,char sender[11],
     char reciever[11],char message[976]){
@@ -51,28 +83,24 @@ message_t* create_msg(char identifier[11],time_t time_sent,char sender[11],
 }
 
 
-static void get_address(char *message,char *dest){
-    strcpy(dest,"./messages/");
-    strcat(dest,message);
-}
-
 void store_msg(message_t* msg){
     //get the message in terms of .messages/{msgid}
     char dir[25];
     get_address(msg->identifier,dir);
     //strcat(dir,".txt");
-    printf("--%s\n",dir);
+    //printf("--%s\n",dir);
     // check to see if the directory is made
     struct stat statbuf;
     if (stat("./messages",&statbuf) == -1){
         mkdir("./messages",0777);
     }
+    
     FILE *file = fopen(dir,"w");
     if (file == NULL){
         printf("Failed to open file");
         exit(1);
     }
-    printf("File opened\n");   
+    //printf("File opened\n");   
     fprintf(file,"identifier: %s\n",msg->identifier);
     fprintf(file,"time_sent: %ld\n",msg->time_sent);
     fprintf(file,"sender: %s\n",msg->sender);
@@ -82,7 +110,31 @@ void store_msg(message_t* msg){
     
     
     fclose(file);
-    printf("Exiting function\n");
+    // printf("Exiting function\n");
+}
+
+/*generates a test set of messages to work with*/
+void get_test_set(int max){
+    message_t* msg;
+    char id[11];
+    char sender[11] = "666";
+    char reciever[11] = "667";
+    char message[900];
+    for (int i = 1;i<=max;i++){
+
+        sprintf(id,"%d\0",i);
+        // printf("ID: %s\n",id);
+        sprintf(sender,"%lld",rand_range(0,99999));
+        // printf("Sender: %s\n",sender);
+        sprintf(reciever,"%lld",rand_range(0,99999));
+        // printf("Reciever: %s\n",reciever);
+        // printf("-- id: %s sender:%s reciever:%s\n",id,sender,reciever);
+        random_string(rand_range(0,900),message);
+        msg = create_msg(id,time(NULL),sender,reciever,message);
+        store_msg(msg);
+        
+        free(msg);
+    }
 }
 
 //the goal of this function is to turn data from disk into a message struct.
@@ -94,8 +146,7 @@ message_t *retrieve_msg(char identifier[11]){
     get_address(identifier,dir);
     FILE* f = fopen(dir,"r");
     if (f == NULL){
-        printf("Failed to retrieve message %s\n",identifier);
-        exit(1);
+        return NULL;
     }
     char buffer[1024];
     for (int i = 0;i<6;i++){
@@ -115,6 +166,9 @@ message_t *retrieve_msg(char identifier[11]){
     }
     return message;
 }
+
+
+
 
 
 /*In order to better size the ammount of data, we also send along a number representing

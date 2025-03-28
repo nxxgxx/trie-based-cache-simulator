@@ -13,6 +13,6 @@ int generate_short_term_message();
 int generate_medium_term_message();
 int generate_long_term_message();
 void init_message_pools();
-int weighted_random_message();
+void reset_bots();
 
 #endif
