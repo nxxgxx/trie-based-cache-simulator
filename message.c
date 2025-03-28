@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include "genrand.h"
 
-#include <sys/types.h> //for use with stat
+#include <sys/types.h> // for use with stat
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -34,14 +34,14 @@ and copies from the source to the destination*/
 static void limited_cpy(char* source, char* destination, int lim,bool pad){
     int len = strlen(source);
     int counter = 0;
-    if ((len < lim) && (pad)){
-        for (int i = 0;i<(lim-len);i++){
+    if ((len < lim) && (pad)) {
+        for (int i = 0; i < (lim - len); i++) {
             destination[counter] = '0';
         }
     }
-    for (int i = 0;i<(lim-counter);i++){
+    for (int i = 0; i < (lim - counter); i++) {
         destination[counter++] = source[i];
-        if (source[i] == '\0'){ //early exit if message ends early.
+        if (source[i] == '\0') { // early exit if message ends early.
             break;
         }
     }
@@ -75,10 +75,10 @@ message_t* create_msg(char identifier[11],time_t time_sent,char sender[11],
         message_t *msg = (message_t*)malloc(sizeof(message_t));
     limited_cpy(identifier,msg->identifier,11,true);
     msg->time_sent = time_sent;
-    limited_cpy(sender,msg->sender,11,true);
-    limited_cpy(reciever,msg->reciever,11,true);
+    limited_cpy(sender, msg->sender, 11, true);
+    limited_cpy(reciever, msg->reciever, 11, true);
     msg->recieved = false;
-    limited_cpy(message,msg->message,976,false);
+    limited_cpy(message, msg->message, 976, false);
     return msg;
 }
 
@@ -91,8 +91,8 @@ void store_msg(message_t* msg){
     //printf("--%s\n",dir);
     // check to see if the directory is made
     struct stat statbuf;
-    if (stat("./messages",&statbuf) == -1){
-        mkdir("./messages",0777);
+    if (stat("./messages", &statbuf) == -1) {
+        mkdir("./messages", 0777);
     }
     
     FILE *file = fopen(dir,"w");
@@ -148,22 +148,25 @@ message_t *retrieve_msg(char identifier[11]){
     if (f == NULL){
         return NULL;
     }
+    printf("[DEBUG] File opened for reading: %s\n", dir); // Nat ADDED DEBUGGING
+
     char buffer[1024];
-    for (int i = 0;i<6;i++){
-        fgets(buffer,1024,f);
-        data[i] = extract_data(buffer,terms[i],expected_sizes[i]);
+    for (int i = 0; i < 6; i++) {
+        fgets(buffer, 1024, f);
+        data[i] = extract_data(buffer, terms[i], expected_sizes[i]);
     }
-    message_t* message = create_msg(data[0],(time_t)strtol(data[1],NULL,10), 
-                                    data[2],data[3],data[5]);
-    if (strcmp(data[4],"1") == 0){ 
+    message_t* message = create_msg(data[0], (time_t)strtol(data[1], NULL, 10), 
+                                    data[2], data[3], data[5]);
+    if (strcmp(data[4], "1") == 0) {
         message->recieved = true;
     } else {
         message->recieved = false;
     }
-    //free all allocated data
-    for (int i = 0;i<6;i++){
+    for (int i = 0; i < 6; i++) {
         free(data[i]);
     }
+    fclose(f);
+    printf("[DEBUG] Successfully read message from file: %s\n", dir); // Nat ADDED DEBUGGING
     return message;
 }
 
@@ -176,9 +179,9 @@ The expected size of the object*/
 char *extract_data(char *line, char*header ,int exp_length){
     int len = strlen(header);
     int c = 0;
-    //verify header guard
-    for (int i = 0; i< len;i++){
-        if (line[c] == header[c]){
+    // verify header guard
+    for (int i = 0; i < len; i++) {
+        if (line[c] == header[c]) {
             c++;
             continue;
         }
@@ -186,12 +189,11 @@ char *extract_data(char *line, char*header ,int exp_length){
         exit(1);
     }
     char* data = (char*)malloc(sizeof(char) * exp_length);
-    for (int i = 0;i<exp_length;i++){
-        if (line[c + i] == '\n'){
+    for (int i = 0; i < exp_length; i++) {
+        if (line[c + i] == '\n') {
             break;
         }
         data[i] = line[c + i];
     }
     return data;
 }
-
