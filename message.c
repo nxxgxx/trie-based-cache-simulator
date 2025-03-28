@@ -28,19 +28,24 @@ static void get_address(char *message,char *dest){
 
 
 
-char *extract_data(char *line, char*header ,int exp_length);
-/*This is a more secure version of strcpy that both pads the copy with 0s,
-and copies from the source to the destination*/
-static void limited_cpy(char* source, char* destination, int lim,bool pad){
+char *extract_data(char *line, char* header, int exp_length);
+
+/* This is a more secure version of strcpy that both pads the copy with 0s,
+and copies from the source to the destination */
+static void limited_cpy(char* source, char* destination, int lim, bool pad) {
     int len = strlen(source);
     int counter = 0;
+    if ((len < lim) && (pad)) {
+        for (int i = 0; i < (lim - len); i++) {
     if ((len < lim) && (pad)) {
         for (int i = 0; i < (lim - len); i++) {
             destination[counter] = '0';
         }
     }
     for (int i = 0; i < (lim - counter); i++) {
+    for (int i = 0; i < (lim - counter); i++) {
         destination[counter++] = source[i];
+        if (source[i] == '\0') { // early exit if message ends early.
         if (source[i] == '\0') { // early exit if message ends early.
             break;
         }
@@ -77,20 +82,25 @@ message_t* create_msg(char identifier[11],time_t time_sent,char sender[11],
     msg->time_sent = time_sent;
     limited_cpy(sender, msg->sender, 11, true);
     limited_cpy(reciever, msg->reciever, 11, true);
+    limited_cpy(sender, msg->sender, 11, true);
+    limited_cpy(reciever, msg->reciever, 11, true);
     msg->recieved = false;
+    limited_cpy(message, msg->message, 976, false);
     limited_cpy(message, msg->message, 976, false);
     return msg;
 }
 
 
-void store_msg(message_t* msg){
-    //get the message in terms of .messages/{msgid}
+void store_msg(message_t* msg) {
+    // get the message in terms of .messages/{msgid}
     char dir[25];
     get_address(msg->identifier,dir);
     //strcat(dir,".txt");
     //printf("--%s\n",dir);
     // check to see if the directory is made
     struct stat statbuf;
+    if (stat("./messages", &statbuf) == -1) {
+        mkdir("./messages", 0777);
     if (stat("./messages", &statbuf) == -1) {
         mkdir("./messages", 0777);
     }
@@ -137,10 +147,10 @@ void get_test_set(int max){
     }
 }
 
-//the goal of this function is to turn data from disk into a message struct.
-message_t *retrieve_msg(char identifier[11]){
-    char terms[15][15] = {"identifier: ","time_sent: ","sender: ","reciever: ","recieved: ","message: "};
-    int expected_sizes[6]= {11,11,11,11,1,976}; //see extract_data fucntion for type explanations
+/* the goal of this function is to turn data from disk into a message struct */
+message_t *retrieve_msg(char identifier[11]) {
+    char terms[15][15] = {"identifier: ", "time_sent: ", "sender: ", "reciever: ", "recieved: ", "message: "};
+    int expected_sizes[6] = {11, 11, 11, 11, 1, 976}; // see extract_data function for type explanations
     char *data[6];
     char dir[25];
     get_address(identifier,dir);
@@ -150,11 +160,19 @@ message_t *retrieve_msg(char identifier[11]){
     }
     printf("[DEBUG] File opened for reading: %s\n", dir); // Nat ADDED DEBUGGING
 
+    printf("[DEBUG] File opened for reading: %s\n", dir); // Nat ADDED DEBUGGING
+
     char buffer[1024];
     for (int i = 0; i < 6; i++) {
         fgets(buffer, 1024, f);
         data[i] = extract_data(buffer, terms[i], expected_sizes[i]);
+    for (int i = 0; i < 6; i++) {
+        fgets(buffer, 1024, f);
+        data[i] = extract_data(buffer, terms[i], expected_sizes[i]);
     }
+    message_t* message = create_msg(data[0], (time_t)strtol(data[1], NULL, 10), 
+                                    data[2], data[3], data[5]);
+    if (strcmp(data[4], "1") == 0) {
     message_t* message = create_msg(data[0], (time_t)strtol(data[1], NULL, 10), 
                                     data[2], data[3], data[5]);
     if (strcmp(data[4], "1") == 0) {
@@ -163,8 +181,11 @@ message_t *retrieve_msg(char identifier[11]){
         message->recieved = false;
     }
     for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 6; i++) {
         free(data[i]);
     }
+    fclose(f);
+    printf("[DEBUG] Successfully read message from file: %s\n", dir); // Nat ADDED DEBUGGING
     fclose(f);
     printf("[DEBUG] Successfully read message from file: %s\n", dir); // Nat ADDED DEBUGGING
     return message;
@@ -182,6 +203,9 @@ char *extract_data(char *line, char*header ,int exp_length){
     // verify header guard
     for (int i = 0; i < len; i++) {
         if (line[c] == header[c]) {
+    // verify header guard
+    for (int i = 0; i < len; i++) {
+        if (line[c] == header[c]) {
             c++;
             continue;
         }
@@ -189,6 +213,8 @@ char *extract_data(char *line, char*header ,int exp_length){
         exit(1);
     }
     char* data = (char*)malloc(sizeof(char) * exp_length);
+    for (int i = 0; i < exp_length; i++) {
+        if (line[c + i] == '\n') {
     for (int i = 0; i < exp_length; i++) {
         if (line[c + i] == '\n') {
             break;
