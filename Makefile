@@ -41,5 +41,8 @@ clean:
 test: main #test_message
 	./main.o
 
+ntest: cache_test
+	./cache_test random
+
 leaks: test
 	leaks -atExit -- ./trie_test.o

@@ -6,7 +6,7 @@
 #include <stdlib.h>
 
 #define NUM_MESSAGES 1000
-#define CACHE_SIZE 100
+#define CACHE_SIZE 10
 
 
 typedef enum {
@@ -37,7 +37,9 @@ void test_data_set(int (*data_set)(),replacement_policy_t policy){
         printf("Using LRU caching strategy\n");
     }
     int hits =0;
-    int misses = 0;
+    int misses =0;
+    reset_bots();
+    init_message_pools();
     message_t* record[NUM_MESSAGES];
     int record_counter = 0;
     numtrie_t* cache = init_numtrie();
@@ -47,17 +49,22 @@ void test_data_set(int (*data_set)(),replacement_policy_t policy){
     for (int i = 0;i<(NUM_MESSAGES);i++){
         m_num = data_set();
         sprintf(id_str,"%d",m_num);
-        if (search(cache,id_str) != NULL){
+        printf("searching for message %s\n",id_str);
+        if ((new_message = search(cache,id_str)) != NULL){
+            printf("Acessed message %s\n",new_message);
             hits++;
             continue;
         } else { //if we miss in the cache
             misses++;
+            printf("missed message %s\n",id_str);
             if (cache->elements >= CACHE_SIZE){
                  //We don't start counting misses until the cache is full
                 if (policy == RANDOM){
-                    delete_random(cache);
+                    new_message = delete_random(cache);
+                    printf("randomly deleted %s\n",new_message->identifier);
                 } else if (policy == LRU){
-                    delete_min(cache);
+                    new_message = delete_min(cache);
+                    printf("deleted min %s\n",new_message->identifier);
                 } else {
                     printf("undefined control path in Main\n");
                     exit(1);
@@ -70,8 +77,7 @@ void test_data_set(int (*data_set)(),replacement_policy_t policy){
     }
     printf("Cache Hits: %d\n", hits);
     printf("Cache Misses: %d\n", misses);
-    printf("Cache Hit Ratio: %.2f%%\n", (hits / (float)(hits + misses)) * 100); //The idea is that the 
-    reset_bots();
+    printf("Cache Hit Ratio: %.2f%%\n", (hits / (float)(NUM_MESSAGES)) * 100); //The idea is that the 
     for (int i = 0;i<record_counter;i++){ //free messages
         free(record[i]);
     }
@@ -81,7 +87,7 @@ void test_data_set(int (*data_set)(),replacement_policy_t policy){
 int main(){
     get_test_set(NUM_MESSAGES);
     printf("--tests using weighted messages\n");
-    test_data_set(weighted_random_message,LRU);
+    //test_data_set(weighted_random_message,LRU);
     test_data_set(weighted_random_message,RANDOM);
     remove_test_set();
     return 0;

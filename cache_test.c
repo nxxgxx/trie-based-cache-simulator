@@ -10,8 +10,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define TOTAL_ACCESSES 100
-#define CACHE_SIZE 10
+#define TOTAL_ACCESSES 1000
+#define CACHE_SIZE 100
 
 // Replacement policy enum
 typedef enum {
@@ -42,11 +42,11 @@ int weighted_random_message() {
     int chance = rand() % 100;
 
     if (chance < 50) {  // 50% chance to access a long-term message
-        return generate_long_term_message();
+        return generate_short_term_message();
     } else if (chance < 80) {  // Next 30% chance to access a medium-term message
         return generate_medium_term_message();
     } else {  // Remaining 20% chance to generate a purely random short-term message
-        return generate_short_term_message();
+        return generate_long_term_message();
     }
 }
 

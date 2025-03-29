@@ -10,26 +10,26 @@
 static int message_number = 1;
 
 // Medium-term message pool
-int medium_message_ids[MEDIUM_MESSAGE_COUNT];
-int medium_message_accesses[MEDIUM_MESSAGE_COUNT];
-int current_medium_index = 0;
+static int medium_message_ids[MEDIUM_MESSAGE_COUNT];
+static int medium_message_accesses[MEDIUM_MESSAGE_COUNT];
+static int current_medium_index = 0;
 
 // Long-term message pool
-int long_message_ids[LONG_MESSAGE_COUNT];
-int long_message_accesses[LONG_MESSAGE_COUNT];
-int current_long_index = 0;
+static int long_message_ids[LONG_MESSAGE_COUNT];
+static int long_message_accesses[LONG_MESSAGE_COUNT];
+static int current_long_index = 0;
 
 // Initialize message pools
 void init_message_pools() {
     srand(time(NULL));
     for (int i = 0; i < MEDIUM_MESSAGE_COUNT; i++) {
-        medium_message_ids[i] = 200 + (rand() % 600);
+        medium_message_ids[i] = message_number++;
         medium_message_accesses[i] = 5 + (rand() % 8);  // Medium-term: 5-12 accesses
         printf("[INIT] Medium-term message ID: %d with access count: %d\n",
                medium_message_ids[i], medium_message_accesses[i]);
     }
     for (int i = 0; i < LONG_MESSAGE_COUNT; i++) {
-        long_message_ids[i] = 800 + (rand() % 200);
+        long_message_ids[i] = message_number++;
         long_message_accesses[i] = 15 + (rand() % 11);  // Long-term: 15-25 accesses
         printf("[INIT] Long-term message ID: %d with access count: %d\n",
                long_message_ids[i], long_message_accesses[i]);

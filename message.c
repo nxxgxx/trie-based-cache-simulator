@@ -203,7 +203,7 @@ void get_test_set(int max){
     char message[900];
     for (int i = 1;i<=max;i++){
 
-        sprintf(id,"%d\0",i);
+        sprintf(id,"%d",i);
         // printf("ID: %s\n",id);
         sprintf(sender,"%lld",rand_range(0,99999));
         // printf("Sender: %s\n",sender);
