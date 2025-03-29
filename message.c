@@ -49,7 +49,7 @@ static void limited_cpy(char* source, char* destination, int lim, bool pad) {
 message_t* create_msg(char identifier[11], time_t time_sent, char sender[11],
     char reciever[11], char message[976]) {
     message_t *msg = (message_t*)malloc(sizeof(message_t));
-    limited_cpy(identifier, msg->identifier, 11, true);
+    limited_cpy(identifier, msg->identifier, 11, false);
     msg->time_sent = time_sent;
     limited_cpy(sender, msg->sender, 11, true);
     limited_cpy(reciever, msg->reciever, 11, true);
@@ -210,10 +210,9 @@ void get_test_set(int max){
         sprintf(reciever,"%lld",rand_range(0,99999));
         // printf("Reciever: %s\n",reciever);
         // printf("-- id: %s sender:%s reciever:%s\n",id,sender,reciever);
-        random_string(rand_range(0,900),message);
+        random_string(rand_range(1,900),message);
         msg = create_msg(id,time(NULL),sender,reciever,message);
         store_msg(msg);
-        
         free(msg);
     }
 }
