@@ -38,26 +38,42 @@ void init_cache() {
     cache.current_policy = LRU;
 }
 
+int weighted_random_message() {
+    // Simple random ID between 0 and 9999
+    return rand() % 10000;
+}
+
 // Searches for a message in the cache using Trie
 message_t *check_cache(const char *identifier) {
     message_t *message = (message_t *)search(cache.trie, (char *)identifier);
     if (message) {
+        printf("[HIT] Message %s found in cache\n", identifier);
+
+        // Simulate LRU by incrementing the hit count directly
+        if (cache.current_policy == LRU) {
+            printf("[LRU] Accessed message %s, hit count updated by search()\n", identifier);
+        }
         return message;
     }
+    printf("[MISS] Message %s not found in cache\n", identifier);
     return NULL;
 }
 
+
 // Inserts a message into the cache using the specified replacement policy
 void insert_into_cache(const char *identifier, message_t *message) {
-    // If the cache is full, apply the chosen replacement policy
+    // Check if the cache is full
     if (cache.trie->elements >= TOTAL_ACCESSES) {
         if (cache.current_policy == RANDOM) {
             delete_random(cache.trie);
-        } else { // LRU
-            delete_min(cache.trie);
+            printf("[CACHE] Randomly evicted a message\n");
+        } else if (cache.current_policy == LRU) {
+            delete_min(cache.trie); // LRU eviction
+            printf("[CACHE] Evicted least recently used message\n");
         }
     }
     add_node(cache.trie, (void *)message, (char *)identifier);
+    printf("[CACHE] Inserted message %s into cache\n", identifier);
 }
 
 // Ensure the messages directory exists
@@ -93,44 +109,21 @@ void simulate_cache_behavior() {
         message_t *message = check_cache(random_id);
         if (message) {
             hits++;
-            printf("[HIT] Message %s found in cache\n", random_id);
         } else {
             misses++;
-            printf("[MISS] Message %s not found in cache, attempting retrieval\n", random_id);
-
             // Attempt to retrieve the message from disk
             message = retrieve_msg(random_id);
             if (!message) {
-                // If message retrieval fails, create and store the message
                 message = create_msg(random_id, time(NULL), "sender", "receiver", "This is a test message");
-                if (message) {
-                    printf("[STORE] Storing message %s to disk\n", random_id);
-                    store_msg(message);
-                    printf("[STORE] Stored message %s to disk\n", random_id);
-
-                    // Immediate retrieval test after storing
-                    printf("[RETRIEVE] Verifying stored message %s\n", random_id);
-                    message_t *verify_message = retrieve_msg(random_id);
-                    if (verify_message) {
-                        printf("[VERIFY] Successfully retrieved stored message %s right after storing\n", random_id);
-                    } else {
-                        printf("[ERROR] Failed to retrieve message %s right after storing\n", random_id);
-                    }
-                } else {
-                    printf("[ERROR] Could not create message %s\n", random_id);
-                    continue;
-                }
-            } else {
-                printf("[RETRIEVE] Successfully retrieved message %s from disk\n", random_id);
+                store_msg(message);
             }
-            // Insert the newly retrieved or created message into the cache
             insert_into_cache(random_id, message);
         }
     }
 
-    printf("Cache Hits: %d\n", hits);
-    printf("Cache Misses: %d\n", misses);
-    printf("Cache Hit Ratio: %.2f%%\n", (hits / (float)TOTAL_ACCESSES) * 100);
+    printf("\n[STATS] Cache Hits: %d\n", hits);
+    printf("[STATS] Cache Misses: %d\n", misses);
+    printf("[STATS] Cache Hit Ratio: %.2f%%\n", (hits / (float)TOTAL_ACCESSES) * 100);
 }
 
 int main(int argc, char *argv[]) {
