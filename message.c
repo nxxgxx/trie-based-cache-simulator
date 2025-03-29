@@ -8,6 +8,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "genrand.h"
+
 #include <dirent.h>
 // NAT ADDED for length consistency with message IDs
 #define MESSAGE_ID_LENGTH 10
