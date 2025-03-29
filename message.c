@@ -7,6 +7,8 @@
 #include <sys/types.h> // for use with stat
 #include <sys/stat.h>
 #include <unistd.h>
+
+#include <dirent.h>
 // NAT ADDED for length consistency with message IDs
 #define MESSAGE_ID_LENGTH 10
 
@@ -187,4 +189,49 @@ char *extract_data(char *line, char* header, int exp_length) {
         data[i] = line[c + i];
     }
     return data;
+}
+
+
+/*generates a test set of messages to work with*/
+void get_test_set(int max){
+    message_t* msg;
+    char id[11];
+    char sender[11] = "666";
+    char reciever[11] = "667";
+    char message[900];
+    for (int i = 1;i<=max;i++){
+
+        sprintf(id,"%d\0",i);
+        // printf("ID: %s\n",id);
+        sprintf(sender,"%lld",rand_range(0,99999));
+        // printf("Sender: %s\n",sender);
+        sprintf(reciever,"%lld",rand_range(0,99999));
+        // printf("Reciever: %s\n",reciever);
+        // printf("-- id: %s sender:%s reciever:%s\n",id,sender,reciever);
+        random_string(rand_range(0,900),message);
+        msg = create_msg(id,time(NULL),sender,reciever,message);
+        store_msg(msg);
+        
+        free(msg);
+    }
+}
+
+/*Helper function to delete all messages saved to disk*/
+void remove_test_set(){
+    char* dir = "./messages";
+    DIR *messages;
+    struct dirent *entry;
+    messages = opendir(dir);
+    if (messages == NULL){
+        printf("Could not open message directory");
+        exit(1);
+    }
+    char remove_dir[25];
+    while(((entry = readdir(messages)) != NULL)){
+        printf("removing %s\n",entry->d_name);
+        get_address(entry->d_name,remove_dir);
+        remove(remove_dir);
+    }
+    closedir(messages);
+    remove("./messages");
 }
