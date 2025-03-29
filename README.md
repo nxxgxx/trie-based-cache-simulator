@@ -90,3 +90,45 @@ message: This is a test message
 ```
 
 I am too tired to keep on keeping on right now(bed time). I have a local file with your original `message.c` from before I started making any edits and adding debugging statements.
+
+---
+
+# Friday March 28th: rand() function in get_weighted_id:
+
+we were only generating 2 numbers:
+    - the random number generator was not initialized right
+    - the seed value x_0 was not set or updating, so the output was always the same.
+
+I added the `srand(time(NULL))` function to seed the random number generator at the start
+I added a seed initialization function `(initialize_random_seed())` for seeding before any random number gen
+Implemented a global seed variable for consistency
+
+I addd a test file `test_genrand.c`
+ - compile with: gcc -Wall test_genrand.c genrand.c -o test_genrand
+ - test with: ./test_genrand
+
+sample output:
+
+```
+➜  CS5600-PJ1 git:(main) ✗ ./test_genrand
+[INIT] Seed initialized with x_0 = 79545697
+Random number (1-100): 61
+Random number (0-50): 50
+Random number (0-1000): 215
+Random string of length 10: xezktuvqx
+➜  CS5600-PJ1 git:(main) ✗ ./test_genrand
+[INIT] Seed initialized with x_0 = 81999519
+Random number (1-100): 15
+Random number (0-50): 9
+Random number (0-1000): 237
+Random string of length 10: vqnidolyl
+➜  CS5600-PJ1 git:(main) ✗ ./test_genrand
+[INIT] Seed initialized with x_0 = 82033133
+Random number (1-100): 17
+Random number (0-50): 37
+Random number (0-1000): 979
+Random string of length 10: zarwrmrqt
+➜  CS5600-PJ1 git:(main) ✗ 
+```
+
+the numbers are within range and the string is the right length with random  numbers and letters generating every time.
