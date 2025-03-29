@@ -10,8 +10,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define TOTAL_ACCESSES 1000
-#define CACHE_SIZE 100
+#define TOTAL_ACCESSES 100
+#define CACHE_SIZE 10
 
 // Replacement policy enum
 typedef enum {
@@ -72,11 +72,14 @@ void insert_into_cache(const char *identifier, message_t *message) {
     // Check if the cache is full
     if (cache.trie->elements >= CACHE_SIZE) {
         if (cache.current_policy == RANDOM) {
-            delete_random(cache.trie);
-            printf("[CACHE] Randomly evicted a message\n");
+            message_t *m = (message_t*)delete_random(cache.trie);
+            printf("[CACHE] Randomly evicted message %s\n",m->identifier);
         } else if (cache.current_policy == LRU) {
             delete_min(cache.trie); // LRU eviction
             printf("[CACHE] Evicted least recently used message\n");
+        } else {
+            printf("insert_into_cache error. Illegal control path");
+            exit(1);
         }
     }
     add_node(cache.trie, (void *)message, (char *)identifier);
@@ -124,7 +127,7 @@ void simulate_cache_behavior() {
                 message = create_msg(random_id, time(NULL), "sender", "receiver", "This is a test message");
                 store_msg(message);
             }
-            insert_into_cache(random_id, message);
+            insert_into_cache(message->identifier, message);
         }
     }
 

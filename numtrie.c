@@ -240,13 +240,14 @@ void* delete_random(numtrie_t* trie) {
             }
 
             // NAT: Move down the trie if deletion does not match
-            if (deletion != current_sum + 1) {
-                trie = trie->children[x];
-                continue;
+            if ((deletion == current_sum + 1) && trie->children[x]->has_entry) {
+                // NAT: Delete the data at the specified location
+                return delete_data_helper(trie->children[x], i);
+                
             }
-
-            // NAT: Delete the data at the specified location
-            return delete_data_helper(trie->children[x], i);
+            trie = trie->children[x];
+            
+           
         }
     }
     printf("delete_random error. An invalid control path has been reached");
