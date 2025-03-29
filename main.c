@@ -5,9 +5,9 @@
 #include "genrand.h"
 #include <stdlib.h>
 
-#define CACHESIZE
-#define CACHE_SIZE 2000
-#define NUM_MESSAGES 100000
+#define NUM_MESSAGES 1000
+#define CACHE_SIZE 100
+
 
 typedef enum {
     RANDOM,
@@ -16,7 +16,7 @@ typedef enum {
 
 // Weighted selection
 int weighted_random_message() {
-    int selection = rand_range(1,100);
+    int selection = rand() % 100;
     if (selection < 50) {
         return generate_short_term_message();  // 50%
     } else if (selection < 80) {
@@ -51,8 +51,9 @@ void test_data_set(int (*data_set)(),replacement_policy_t policy){
             hits++;
             continue;
         } else { //if we miss in the cache
+            misses++;
             if (cache->elements >= CACHE_SIZE){
-                misses++; //We don't start counting misses until the cache is full
+                 //We don't start counting misses until the cache is full
                 if (policy == RANDOM){
                     delete_random(cache);
                 } else if (policy == LRU){
