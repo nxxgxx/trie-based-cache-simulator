@@ -4,16 +4,15 @@
 #include <time.h>
 #include "genrand.h"
 
-
-#define MEDIUM_MESSAGE_COUNT 5
-#define LONG_MESSAGE_COUNT 5
+#define MEDIUM_MESSAGE_COUNT 10  // Increased from 5
+#define LONG_MESSAGE_COUNT 10    // Increased from 5
 
 static int message_number = 1;
 
 // Medium-term message pool
 int medium_message_ids[MEDIUM_MESSAGE_COUNT];
 int medium_message_accesses[MEDIUM_MESSAGE_COUNT];
-int current_medium_index =0 ;
+int current_medium_index = 0;
 
 // Long-term message pool
 int long_message_ids[LONG_MESSAGE_COUNT];
@@ -25,13 +24,13 @@ void init_message_pools() {
     srand(time(NULL));
     for (int i = 0; i < MEDIUM_MESSAGE_COUNT; i++) {
         medium_message_ids[i] = 200 + (rand() % 600);
-        medium_message_accesses[i] = 3 + (rand() % 8); // Medium-term: 3-10 accesses
+        medium_message_accesses[i] = 5 + (rand() % 8);  // Medium-term: 5-12 accesses
         printf("[INIT] Medium-term message ID: %d with access count: %d\n",
                medium_message_ids[i], medium_message_accesses[i]);
     }
     for (int i = 0; i < LONG_MESSAGE_COUNT; i++) {
         long_message_ids[i] = 800 + (rand() % 200);
-        long_message_accesses[i] = 10 + (rand() % 11); // Long-term: 10-20 accesses
+        long_message_accesses[i] = 15 + (rand() % 11);  // Long-term: 15-25 accesses
         printf("[INIT] Long-term message ID: %d with access count: %d\n",
                long_message_ids[i], long_message_accesses[i]);
     }
@@ -42,11 +41,11 @@ int generate_short_term_message() {
     return message_number++;
 }
 
-// Generate medium-term message ID (simplified)
+// Generate medium-term message ID
 int generate_medium_term_message() {
     if (medium_message_accesses[current_medium_index] <= 0) {
         medium_message_ids[current_medium_index] = message_number++;
-        medium_message_accesses[current_medium_index] = 3 + (rand() % 8);
+        medium_message_accesses[current_medium_index] = 5 + (rand() % 8);  // Updated range
     }
     int id = medium_message_ids[current_medium_index];
     medium_message_accesses[current_medium_index]--;
@@ -56,11 +55,11 @@ int generate_medium_term_message() {
     return id;
 }
 
-// Generate long-term message ID (simplified)
+// Generate long-term message ID
 int generate_long_term_message() {
     if (long_message_accesses[current_long_index] <= 0) {
         long_message_ids[current_long_index] = message_number++;
-        long_message_accesses[current_long_index] = 10 + (rand() % 11);
+        long_message_accesses[current_long_index] = 15 + (rand() % 11);  // Updated range
     }
     int id = long_message_ids[current_long_index];
     long_message_accesses[current_long_index]--;
@@ -73,4 +72,3 @@ int generate_long_term_message() {
 void reset_bots(){
     message_number = 1;
 }
-
