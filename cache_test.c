@@ -39,8 +39,15 @@ void init_cache() {
 }
 
 int weighted_random_message() {
-    // Simple random ID between 0 and 9999
-    return rand() % 10000;
+    int chance = rand() % 100;
+
+    if (chance < 50) {  // 50% chance to access a long-term message
+        return generate_long_term_message();
+    } else if (chance < 80) {  // Next 30% chance to access a medium-term message
+        return generate_medium_term_message();
+    } else {  // Remaining 20% chance to generate a purely random short-term message
+        return generate_short_term_message();
+    }
 }
 
 // Searches for a message in the cache using Trie
