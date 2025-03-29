@@ -6,8 +6,8 @@
 #include <stdlib.h>
 
 #define CACHESIZE
-#define CACHE_SIZE 256
-#define NUM_MESSAGES 1000
+#define CACHE_SIZE 2000
+#define NUM_MESSAGES 100000
 
 typedef enum {
     RANDOM,
@@ -16,9 +16,7 @@ typedef enum {
 
 // Weighted selection
 int weighted_random_message() {
-    srand((long)time(0));
-    int selection = abs(rand()) % 100;
-    printf("selected %d\n");
+    int selection = rand_range(1,100);
     if (selection < 50) {
         return generate_short_term_message();  // 50%
     } else if (selection < 80) {
@@ -82,14 +80,9 @@ void test_data_set(int (*data_set)(),replacement_policy_t policy){
 int main(){
     get_test_set(NUM_MESSAGES);
     printf("--tests using weighted messages\n");
-    //test_data_set(weighted_random_message,LRU);
-    //test_data_set(weighted_random_message,RANDOM);
-    //remove_test_set();
-    // for(int i = 0;i<100;i++){
-    //     printf("%d\n",rand_range(0,100));
-
-    // }
-
+    test_data_set(weighted_random_message,LRU);
+    test_data_set(weighted_random_message,RANDOM);
+    remove_test_set();
     return 0;
 }
 
