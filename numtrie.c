@@ -204,7 +204,7 @@ void* delete_min(numtrie_t* trie){
 }
 
 
-void* delete_random(numtrie_t* trie){
+/*void* delete_random(numtrie_t* trie){
     int deletion = rand_range(1,trie->elements);
     int current_sum = 0;
     for (int i = 0;i<MAXDEPTH;i++){
@@ -222,8 +222,36 @@ void* delete_random(numtrie_t* trie){
     }
     printf("delete_random error. An invalid controll path has been reached");
     exit(1);
-}
+}*/
 
+void* delete_random(numtrie_t* trie) {
+    int deletion = rand_range(1, trie->elements);
+    int current_sum = 0;
+    for (int i = 0; i < MAXDEPTH; i++) {
+        for (int x = 0; x < 10; x++) {
+            // NAT: Check if the child exists before accessing its elements
+            if (trie->children[x] == NULL) {
+                continue;
+            }
+
+            if (current_sum + trie->children[x]->elements < deletion) {
+                current_sum = current_sum + trie->children[x]->elements;
+                continue;
+            }
+
+            // NAT: Move down the trie if deletion does not match
+            if (deletion != current_sum + 1) {
+                trie = trie->children[x];
+                continue;
+            }
+
+            // NAT: Delete the data at the specified location
+            return delete_data_helper(trie->children[x], i);
+        }
+    }
+    printf("delete_random error. An invalid control path has been reached");
+    exit(1);
+}
 
 
 /*searches the trie for an entry with a given sequence. If no entry if found, the function returns NULL*/
