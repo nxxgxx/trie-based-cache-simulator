@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #define TOTAL_ACCESSES 1000
+#define CACHE_SIZE 100
 
 // Replacement policy enum
 typedef enum {
@@ -35,7 +36,6 @@ void simulate_cache_behavior();
 // Initializes the cache using Trie
 void init_cache() {
     cache.trie = init_numtrie();
-    cache.current_policy = LRU;
 }
 
 int weighted_random_message() {
@@ -70,7 +70,7 @@ message_t *check_cache(const char *identifier) {
 // Inserts a message into the cache using the specified replacement policy
 void insert_into_cache(const char *identifier, message_t *message) {
     // Check if the cache is full
-    if (cache.trie->elements >= TOTAL_ACCESSES) {
+    if (cache.trie->elements >= CACHE_SIZE) {
         if (cache.current_policy == RANDOM) {
             delete_random(cache.trie);
             printf("[CACHE] Randomly evicted a message\n");
@@ -135,7 +135,7 @@ void simulate_cache_behavior() {
 
 int main(int argc, char *argv[]) {
     init_message_pools();
-
+    init_cache();
     // Check for command-line arguments to set policy
     if (argc > 1 && strcmp(argv[1], "random") == 0) {
         cache.current_policy = RANDOM;
@@ -145,8 +145,8 @@ int main(int argc, char *argv[]) {
         printf("Using LRU caching strategy (default)\n");
     }
 
-    init_cache();
+    
     simulate_cache_behavior();
-
+    remove_test_set();
     return 0;
 }
