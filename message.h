@@ -19,6 +19,4 @@ message_t* create_msg(char identifier[11], time_t time_sent, char sender[11], ch
 void remove_test_set();
 void get_test_set(int max);
 
-char* itos(int num);
-
 #endif

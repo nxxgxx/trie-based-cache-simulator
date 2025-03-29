@@ -129,13 +129,13 @@ message_t *retrieve_msg(char identifier[11]) {
         perror("[ERROR] Failed to open file for reading");
         exit(1);
     }
-    printf("[DEBUG] File opened for reading: %s\n", dir);
+    //printf("[DEBUG] File opened for reading: %s\n", dir);
 
     char buffer[1024];
     for (int i = 0; i < 6; i++) {
         fgets(buffer, 1024, f);
         data[i] = extract_data(buffer, terms[i], expected_sizes[i]);
-        printf("[DEBUG] Extracted data for %s: '%s'\n", terms[i], data[i]);
+        //printf("[DEBUG] Extracted data for %s: '%s'\n", terms[i], data[i]);
     }
     message_t* message = create_msg(data[0], (time_t)strtol(data[1], NULL, 10), 
                                     data[2], data[3], data[5]);
@@ -162,7 +162,7 @@ void store_message_to_file(const char *path, const char *message) {
         fputs(message, file);
         fflush(file);  // Flush the stream to ensure the content is written
         fclose(file);
-        printf("[DEBUG] Finished writing to file: %s\n", path);
+        //printf("[DEBUG] Finished writing to file: %s\n", path);
     } else {
         printf("[ERROR] Could not open file: %s\n", path);
     }
@@ -229,7 +229,7 @@ void remove_test_set(){
     }
     char remove_dir[25];
     while(((entry = readdir(messages)) != NULL)){
-        printf("removing %s\n",entry->d_name);
+        //printf("removing %s\n",entry->d_name);
         get_address(entry->d_name,remove_dir);
         remove(remove_dir);
     }
