@@ -69,3 +69,4 @@ encryptff
 #generate files
 *.txt
 
+messages/*
