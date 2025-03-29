@@ -82,13 +82,13 @@ void test_data_set(int (*data_set)(),replacement_policy_t policy){
 int main(){
     get_test_set(NUM_MESSAGES);
     printf("--tests using weighted messages\n");
-    test_data_set(weighted_random_message,LRU);
+    //test_data_set(weighted_random_message,LRU);
     //test_data_set(weighted_random_message,RANDOM);
     //remove_test_set();
-    for(int i = 0;i<100;i++){
-        printf("%d\n",rand_range(0,100));
+    // for(int i = 0;i<100;i++){
+    //     printf("%d\n",rand_range(0,100));
 
-    }
+    // }
 
     return 0;
 }

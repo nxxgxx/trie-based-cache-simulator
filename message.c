@@ -55,28 +55,28 @@ message_t* create_msg(char identifier[11], time_t time_sent, char sender[11],
     limited_cpy(reciever, msg->reciever, 11, true);
     msg->recieved = false;
     limited_cpy(message, msg->message, 976, false);
-    printf("[DEBUG] Created message with ID: %s\n", msg->identifier); // Debugging
+    //printf("[DEBUG] Created message with ID: %s\n", msg->identifier); // Debugging
     return msg;
 }
 
 static void get_address(char *message, char *dest) {
     int len = strlen(message);
-    printf("[DEBUG] Generating file path for message ID: %s, Length: %d\n", message, len);
+    //printf("[DEBUG] Generating file path for message ID: %s, Length: %d\n", message, len);
 
     if (len <= 0 || len > 11) {
-        printf("[ERROR] Invalid identifier length: %d\n", len);
+        //printf("[ERROR] Invalid identifier length: %d\n", len);
         exit(1);
     }
 
     snprintf(dest, 25, "./messages/%s", message);
-    printf("[DEBUG] Generated file path: %s\n", dest); // Debugging
+    //printf("[DEBUG] Generated file path: %s\n", dest); // Debugging
 }
 
 void store_msg(message_t* msg) {
     // get the message in terms of .messages/{msgid}
     char dir[25];
     get_address(msg->identifier, dir);
-    printf("[DEBUG] Storing message to path: %s\n", dir); // Debugging
+    //printf("[DEBUG] Storing message to path: %s\n", dir); // Debugging
 
     // check to see if the directory is made
     struct stat statbuf;
@@ -89,7 +89,7 @@ void store_msg(message_t* msg) {
         perror("[ERROR] Failed to open file for writing");
         exit(1);
     }
-    printf("[DEBUG] File opened successfully: %s\n", dir); // Debugging
+    //printf("[DEBUG] File opened successfully: %s\n", dir); // Debugging
 
     fprintf(file, "identifier: %s\n", msg->identifier);
     fprintf(file, "time_sent: %ld\n", msg->time_sent);
@@ -99,13 +99,13 @@ void store_msg(message_t* msg) {
     fprintf(file, "message: %s\n", msg->message);
     
     fclose(file);
-    printf("[DEBUG] Finished writing to file: %s\n", dir); // Debugging
+    //printf("[DEBUG] Finished writing to file: %s\n", dir); // Debugging
 }
 
 /* the goal of this function is to turn data from disk into a message struct */
 message_t *retrieve_msg(char identifier[11]) {
     int len = strlen(identifier);
-    printf("[DEBUG] Retrieving message with ID: %s, Length: %d\n", identifier, len);
+    //printf("[DEBUG] Retrieving message with ID: %s, Length: %d\n", identifier, len);
 
     if (len <= 0 || len > 11) {
         printf("[ERROR] Invalid identifier length: %d\n", len);
@@ -150,7 +150,7 @@ message_t *retrieve_msg(char identifier[11]) {
         free(data[i]);
     }
     fclose(f);
-    printf("[DEBUG] Successfully retrieved message from file: %s\n", dir);
+    //printf("[DEBUG] Successfully retrieved message from file: %s\n", dir);
     return message;
 }
 
