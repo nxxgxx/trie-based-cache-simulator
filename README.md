@@ -8,8 +8,9 @@ Initially, we worked in parallel, and the first step towards integration was to 
 
 2. Unified the Cache initializaion.
     - this was done by using `init_numtrie()`
-    - the caching policy is set based on command line args.
-        - the these command line args are great for testing specific cachine strategies such as `./cache_test random` or `./cache_test lru`
+    - the caching policy is set based on command line args:
+        - `./cache_test random` 
+        - `./cache_test lru`
 
 3. Lookup and Insertion.
     - with the integration, lookup is handled through the Trie `search()` function
@@ -19,93 +20,22 @@ Initially, we worked in parallel, and the first step towards integration was to 
 
 These changes now allow for a more realistic simulation with message accessing patterns rolled out with message bots to generate realistic message IDs. The approach is to track cache hits and misses while maintaining a clean output. To ensure efficient cache management, the system checks whether the cache is full before applying a replacement policy. The simulation leverages message bots to generate realistic message access patterns, creating short-term, medium-term, and long-term message IDs that mimic real-world scenarios. The output is designed to be clean and easy to read, providing structured printouts of cache hits, misses, and hit ratios for straightforward analysis.
 
----
-
-## WIP for nat:
-
-I am struggling with storing and retrieveing messages from disk... adding non-intrusive debugging statements in message.c
-
-FOR STORING:
-I am trying to verify the path and if it opens correctly
-check if the file exists after storing and print the contents of the file.
-
-FOR RETRIEVING:
-I am trying to verify the path and if it opens correctly
-and if it does, I want it to pring each line read from the file (verifying data)
-
----
-Here is a my current output:
-
-➜  CS5600-PJ1 git:(main) ✗ ./cache_test random
-[INIT] Medium-term message ID: 590 with access count: 8
-[INIT] Medium-term message ID: 462 with access count: 4
-[INIT] Medium-term message ID: 598 with access count: 3
-[INIT] Medium-term message ID: 495 with access count: 6
-[INIT] Medium-term message ID: 371 with access count: 4
-[INIT] Long-term message ID: 969 with access count: 13
-[INIT] Long-term message ID: 997 with access count: 11
-[INIT] Long-term message ID: 821 with access count: 17
-[INIT] Long-term message ID: 852 with access count: 15
-[INIT] Long-term message ID: 860 with access count: 17
-Using RANDOM caching strategy
-[INIT] Created messages directory
-[ACCESS] Attempting to access message 0000000969
-[MISS] Message 0000000969 not found in cache, attempting retrieval
-[DEBUG] Retrieving from path: ./messages/0000000969
-[DEBUG] Attempting to open file at path: ./messages/0000000969
-[ERROR] Failed to retrieve message: No such file or directory
-[DEBUG] Path tried: ./messages/0000000969
-➜  CS5600-PJ1 git:(main) ✗ 
-
----
-
-the file does not exist when fopen is called!
-
-[DEBUG] Retrieving from path: ./messages/0000000169
-[DEBUG] Attempting to open file at path: ./messages/0000000169
-[ERROR] Failed to retrieve message: No such file or directory
-[DEBUG] Path tried: ./messages/0000000169
-
-messages are not being created `store_msg()`
-
----
-
-# JEN... after a lot of debugging and back and forth here is what I've got:
-
-when I run the program
-- make
-- make cache_test
-- ./cache_test lru
-- ./cache_test random
-
-we are now generating a messages file that looks like this:
-
-```
-identifier: 000000
-time_sent: 1743137088
-sender: sender
-reciever: receiv
-recieved: 0
-message: This is a test message
-```
-
-I am too tired to keep on keeping on right now(bed time). I have a local file with your original `message.c` from before I started making any edits and adding debugging statements.
 
 ---
 
 # Friday March 28th: rand() function in get_weighted_id:
 
-we were only generating 2 numbers:
-    - the random number generator was not initialized right
-    - the seed value x_0 was not set or updating, so the output was always the same.
+We were only generating 2 numbers:
+ 1. the random number generator was not initialized right
+ 2. the seed value x_0 was not set or updating, so the output was always the same.
 
-I added the `srand(time(NULL))` function to seed the random number generator at the start
-I added a seed initialization function `(initialize_random_seed())` for seeding before any random number gen
-Implemented a global seed variable for consistency
+    - I added the `srand(time(NULL))` function to seed the random number generator at the start
+    - I added a seed initialization function `(initialize_random_seed())` for seeding before any random number gen
+    - Implemented a global seed variable for consistency
 
-I addd a test file `test_genrand.c`
- - compile with: gcc -Wall test_genrand.c genrand.c -o test_genrand
- - test with: ./test_genrand
+- I addd a test file `test_genrand.c`
+    - compile with: gcc -Wall test_genrand.c genrand.c -o test_genrand
+    - test with: ./test_genrand
 
 sample output:
 
@@ -132,3 +62,121 @@ Random string of length 10: zarwrmrqt
 ```
 
 the numbers are within range and the string is the right length with random  numbers and letters generating every time.
+
+# cache_test.c
+
+- make
+- make cache_test
+- ./cache_test lru
+- ./cache_test random
+
+runs well getting hit ratios in 70%+ range
+
+## Further Optimization Ideas:
+
+### 1. Dynamic Adjustment of Weights:
+
+   - Track the hit ratio over time and adjust the access weights dynamically.  
+     - If the hit ratio drops below 50%, increase the weight for long-term messages.  
+     - If the hit ratio is consistently high, slightly increase medium/short-term weights to maintain freshness.  
+
+   #### HOW TO:
+   - Modify the `weighted_random_message()` function to include dynamic weight adjustments.
+   - Introduce a "hit ratio tracker" that calculates the hit ratio after a fixed number of accesses (e.g., 1000).
+   - Adjust the weight distribution based on the hit ratio.
+
+   **Code Block cache_test.c:**
+   ```c
+   // Track hits and misses globally
+   int hits = 0, misses = 0;
+
+   // Function to dynamically adjust weights
+   void adjust_weights() {
+       float hit_ratio = (hits / (float)(hits + misses)) * 100;
+
+       if (hit_ratio < 50.0) {
+           // Increase long-term weight
+           long_weight = 60;
+           medium_weight = 25;
+           short_weight = 15;
+           printf("[ADJUST] Increased long-term weight to 60%%\n");
+       } else if (hit_ratio > 70.0) {
+           // Slightly increase freshness
+           long_weight = 50;
+           medium_weight = 30;
+           short_weight = 20;
+           printf("[ADJUST] Restored default weights for freshness\n");
+       }
+   }
+
+   int weighted_random_message() {
+       adjust_weights(); // Adjust weights dynamically
+
+       int chance = rand() % 100;
+       if (chance < long_weight) {
+           return generate_long_term_message();
+       } else if (chance < long_weight + medium_weight) {
+           return generate_medium_term_message();
+       } else {
+           return generate_short_term_message();
+       }
+   }
+```
+
+#### 2. Fine-Tuning Weights:
+
+   - the current setup with `50% long-term`, `30% medium-term`, and `20% short-term` works well. We can experiment with:
+     - 60% long-term, 25% medium-term, 15% short-term for even higher stability.
+
+#### HOW TO:
+   - modify the `weighted_random_message()` function to change the weight distribution
+   - adjust the `if-else` in the `weighted_random_message()` function to show the new weights.
+
+**Code Block cache_test.c:**
+```c
+   int weighted_random_message() {
+    int chance = rand() % 100;
+
+    // Adjusted weights
+    if (chance < 60) {  // 60% long-term
+        return generate_long_term_message();
+    } else if (chance < 85) {  // Next 25% medium-term
+        return generate_medium_term_message();
+    } else {  // Remaining 15% short-term
+        return generate_short_term_message();
+    }
+   }
+```
+
+#### 3. Hybrid Policy:
+
+   - Combining **RANDOM** and **LRU** based on access frequency might yield even better results. For example:
+     - **LRU** for long-term messages.
+     - **RANDOM** for short-term messages to keep the cache agile.
+
+- we can add logic to the `insert_into_cache` function to select a policy based on message type.
+- this should introduce a message type parameter to differntiate long-term from short-term messages
+
+**Code Block cache_test.c:**
+```c
+// Modified insert_into_cache function
+void insert_into_cache(const char *identifier, message_t *message, int message_type) {
+    // Check if the cache is full
+    if (cache.trie->elements >= TOTAL_ACCESSES) {
+        if (message_type == LONG_TERM) {
+            delete_min(cache.trie);  // LRU eviction
+            printf("[CACHE] LRU eviction for long-term message\n");
+        } else {
+            delete_random(cache.trie);  // Random eviction
+            printf("[CACHE] Random eviction for short-term message\n");
+        }
+    }
+    add_node(cache.trie, (void *)message, (char *)identifier);
+    printf("[CACHE] Inserted message %s into cache\n", identifier);
+}
+
+// Call the function with the message type
+insert_into_cache(random_id, message, LONG_TERM);
+insert_into_cache(random_id, message, SHORT_TERM);
+
+```
