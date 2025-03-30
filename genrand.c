@@ -47,32 +47,6 @@ long long rand_range(long long start, long long end) {
     return start + ret;
 }
 
-/*This is an LCG that takes a seed struct for its parameters. It will generate a pseudo-random number between 0 and the seed value of m*/
-static long long random_number_gen_unseeded(seed_t* seed){
-    long long ret = (((seed->a * seed->x_0) + seed->c) % seed->m);
-    seed->x_0 = ret;
-    return ret;
-}
-
-/*randrange*/
-
-/*Uses the above code for generating a random number and uses it to generate a random number within a range of numbers
-parameters:
-start - long long to start the range at inclusive
-end - long long to end the range at inclusive
-seed - struct which contains all the parameters for an LCG
-
-returns a long long result
-*/
-static long long rand_range_unseeded(long long start, long long end, seed_t* seed) {
-    if (seed->m < start - end) {
-        printf("Range exceeds seed parameters. Please use a different seed and try again");
-        exit(1);
-    }
-    long long ret = random_number_gen() % ((end - start) + 1);
-    return start + ret;
-}
-
 /*Returns an allocated random string of length provided as a parameter*/
 void random_string(int length, char* buff) {
     if (length == 0) {

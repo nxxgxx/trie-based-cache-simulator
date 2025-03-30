@@ -25,14 +25,14 @@ void init_message_pools() {
     for (int i = 0; i < MEDIUM_MESSAGE_COUNT; i++) {
         medium_message_ids[i] = message_number++;
         medium_message_accesses[i] = 5 + (rand() % 8);  // Medium-term: 5-12 accesses
-        printf("[INIT] Medium-term message ID: %d with access count: %d\n",
-               medium_message_ids[i], medium_message_accesses[i]);
+        //printf("[INIT] Medium-term message ID: %d with access count: %d\n",
+        //       medium_message_ids[i], medium_message_accesses[i]);
     }
     for (int i = 0; i < LONG_MESSAGE_COUNT; i++) {
         long_message_ids[i] = message_number++;
-        long_message_accesses[i] = 15 + (rand() % 11);  // Long-term: 15-25 accesses
-        printf("[INIT] Long-term message ID: %d with access count: %d\n",
-               long_message_ids[i], long_message_accesses[i]);
+        long_message_accesses[i] = 5000 + (rand() % 11);  // Long-term: 15-25 accesses
+        //printf("[INIT] Long-term message ID: %d with access count: %d\n",
+        //       long_message_ids[i], long_message_accesses[i]);
     }
 }
 
