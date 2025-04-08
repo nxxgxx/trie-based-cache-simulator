@@ -37,6 +37,11 @@ clean:
 	rm -f cache_test
 	rm -f temp_message_bots.o
 	rm -f temp_genrand.o
+	rm -f main.o
+	rm -f temp_main.o
+	rm -f temp_message.o
+	rm -f trie_test.o
+	rm -f test_message.o
 
 test: main #test_message
 	./main.o
